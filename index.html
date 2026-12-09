@@ -1556,9 +1556,9 @@ const BOAT_DECKS = {
 boat0: { minX: -0.5, maxX: 0.5, minZ: -0.5, maxZ: 0.5, deckY: 0.0, helmZ: 0.0, aftZ: 0.0 },
 boat1: { minX: -0.85, maxX: 0.85, minZ: -1.7, maxZ: 1.7, deckY: 0.65, helmZ: -0.3, aftZ: -1.1 },
 boat2: { minX: -1.05, maxX: 1.05, minZ: -2.1, maxZ: 2.2, deckY: 0.90, helmZ: -0.4, aftZ: -1.4 },
-boat3: { minX: -1.40, maxX: 1.40, minZ: -3.1, maxZ: 3.3, deckY: 1.18, helmZ: 1.25, aftZ: -1.4 },
-boat4: { minX: -1.75, maxX: 1.75, minZ: -4.1, maxZ: 4.2, deckY: 1.48, helmZ: 1.65, aftZ: -1.8 },
-boat5: { minX: -2.10, maxX: 2.10, minZ: -5.1, maxZ: 5.2, deckY: 1.82, helmZ: 2.05, aftZ: -2.2 }
+boat3: { minX: -1.40, maxX: 1.40, minZ: -3.1, maxZ: 3.3, deckY: 1.18, helmZ: -0.15, aftZ: -2.2 },
+boat4: { minX: -1.75, maxX: 1.75, minZ: -4.1, maxZ: 4.2, deckY: 1.48, helmZ: -0.15, aftZ: -2.7 },
+boat5: { minX: -2.10, maxX: 2.10, minZ: -5.1, maxZ: 5.2, deckY: 1.82, helmZ: -0.15, aftZ: -3.2 }
 };
 
 const ROD_SKINS = [
@@ -3891,7 +3891,8 @@ bevelSize: Math.min(0.12, w * 0.045),
 bevelSegments: 2,
 curveSegments: 14
 });
-geo.rotateX(-Math.PI / 2);
+geo.rotateX(Math.PI / 2);
+geo.translate(0, h, 0);
 return geo;
 }
 
@@ -3962,7 +3963,7 @@ boatMeshGroup.add(seatBase, seatBack, consoleBox, helmDash, wheel);
 if (!dims.cab) {
 const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.48, 0.06), glassMat);
 windshield.position.set(0, dims.deckY + 1.06, helmZ + 0.76);
-windshield.rotation.x = -0.32;
+windshield.rotation.x = 0.32;
 boatMeshGroup.add(windshield);
 }
 
@@ -7336,11 +7337,12 @@ legL.rotation.x = -1.35;
 legR.rotation.x = -1.35;
 }
 rodRoot.visible = game.boatAnchored || game.phase !== 'IDLE';
-const turnRate = 1.65 * turboMult;
+const turnRate = 0.85 * turboMult;
 
 if (canDrive) {
-if (game.steerLeftInput || game.joyX < -0.25) game.boatYaw += turnRate * dt;
-if (game.steerRightInput || game.joyX > 0.25) game.boatYaw -= turnRate * dt;
+const steerAmt = Math.min(1, Math.max((game.steerLeftInput || game.steerRightInput) ? 1 : 0, Math.abs(game.joyX)));
+if (game.steerLeftInput || game.joyX < -0.25) game.boatYaw += turnRate * steerAmt * dt;
+if (game.steerRightInput || game.joyX > 0.25) game.boatYaw -= turnRate * steerAmt * dt;
 }
 
 const fwdJoy = game.joyY < -0.25;
